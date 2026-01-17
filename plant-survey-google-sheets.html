@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Ownership Survey</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f7f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #2d5a27;
+            border-bottom: 3px solid #4a9c3d;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #3d7a35;
+            margin-top: 30px;
+            background: #e8f5e3;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+        
+        .question {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2d5a27;
+        }
+        
+        label {
+            display: block;
+            padding: 8px 12px;
+            margin: 4px 0;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        label:hover {
+            background: #f0f7ef;
+        }
+        
+        input[type="checkbox"],
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: #4a9c3d;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 5px;
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4a9c3d;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .other-input {
+            margin-left: 30px;
+            margin-top: 5px;
+        }
+        
+        .other-input input {
+            width: calc(100% - 30px);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .conditional-section {
+            border-left: 4px solid #4a9c3d;
+            margin-left: 10px;
+            padding-left: 15px;
+        }
+        
+        button[type="submit"] {
+            background: #4a9c3d;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+        
+        button[type="submit"]:hover {
+            background: #3d7a35;
+        }
+        
+        button[type="submit"]:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        
+        .inline-input {
+            display: inline-block;
+            width: 150px;
+            margin-left: 10px;
+        }
+        
+        .status-message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌿 Plant Ownership Survey</h1>
+    
+    <form id="plantSurvey">
+        <!-- Section 1 -->
+        <h2>Section 1: Household & Living Environment</h2>
+        
+        <div class="question">
+            <div class="question-text">1. What is your living situation? (Select all that apply)</div>
+            <label><input type="checkbox" name="living" value="single-family"> Single-family home</label>
+            <label><input type="checkbox" name="living" value="apartment"> Apartment</label>
+            <label><input type="checkbox" name="living" value="condominium"> Condominium</label>
+            <label><input type="checkbox" name="living" value="co-op"> Co-op</label>
+            <label><input type="checkbox" name="living" value="townhouse"> Townhouse</label>
+            <label><input type="checkbox" name="living" value="duplex"> Duplex / Triplex / Fourplex</label>
+            <label><input type="checkbox" name="living" value="co-living"> Co-living or single-room occupancy</label>
+            <label><input type="checkbox" name="living" value="other"> Other:</label>
+            <div class="other-input">
+                <input type="text" name="living_other" placeholder="Please specify...">
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">2. How much access do you have to usable outdoor space?</div>
+            <label><input type="radio" name="outdoor" value="none"> None</label>
+            <label><input type="radio" name="outdoor" value="minimal"> Minimal</label>
+            <label><input type="radio" name="outdoor" value="some"> Some</label>
+            <label><input type="radio" name="outdoor" value="a-lot"> A lot</label>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">3. Do you have children in your household?</div>
+            <label><input type="radio" name="children" value="yes"> Yes</label>
+            <label><input type="radio" name="children" value="no"> No</label>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">4. Do you have pets in your household?</div>
+            <label><input type="radio" name="pets" value="yes"> Yes</label>
+            <label><input type="radio" name="pets" value="no"> No</label>
+        </div>
+        
+        <!-- Section 2 -->
+        <h2>Section 2: Plant Ownership</h2>
+        
+        <div class="question">
+            <div class="question-text">1. Do you currently own any plants?</div>
+            <label><input type="radio" name="owns_plants" value="yes" id="ownsYes"> Yes</label>
+            <label><input type="radio" name="owns_plants" value="no" id="ownsNo"> No</label>
+        </div>
+        
+        <!-- IF YES Section -->
+        <div id="yesSection" class="conditional-section hidden">
+            <div class="question">
+                <div class="question-text">2. Approximately how many plants do you own?</div>
+                <label><input type="radio" name="plant_count" value="1-5"> 1–5</label>
+                <label><input type="radio" name="plant_count" value="6-10"> 6–10</label>
+                <label><input type="radio" name="plant_count" value="11-20"> 11–20</label>
+                <label><input type="radio" name="plant_count" value="20+"> 20+</label>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">3. What types of plants do you own? (Select all that apply)</div>
+                <label><input type="checkbox" name="plant_types" value="indoor"> Indoor houseplants</label>
+                <label><input type="checkbox" name="plant_types" value="outdoor-decorative"> Outdoor decorative plants</label>
+                <label><input type="checkbox" name="plant_types" value="outdoor-edible"> Outdoor edible plants / gardening</label>
+                <label><input type="checkbox" name="plant_types" value="other"> Other:</label>
+                <div class="other-input">
+                    <input type="text" name="plant_types_other" placeholder="Please specify...">
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">4. Which indoor plants do you currently have? (Select all that apply)</div>
+                <label><input type="checkbox" name="indoor_plants" value="pothos"> Pothos</label>
+                <label><input type="checkbox" name="indoor_plants" value="monstera"> Monstera</label>
+                <label><input type="checkbox" name="indoor_plants" value="snake"> Snake plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="spider"> Spider plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="alocasia"> Alocasia</label>
+                <label><input type="checkbox" name="indoor_plants" value="fiddle-leaf"> Fiddle-leaf fig</label>
+                <label><input type="checkbox" name="indoor_plants" value="zz"> ZZ plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="philodendron"> Tree philodendron</label>
+                <label><input type="checkbox" name="indoor_plants" value="jade"> Jade plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="rubber"> Rubber plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="prayer"> Prayer plant</label>
+                <label><input type="checkbox" name="indoor_plants" value="peace-lily"> Peace lily</label>
+                <label><input type="checkbox" name="indoor_plants" value="string-of-pearls"> String of pearls</label>
+                <label><input type="checkbox" name="indoor_plants" value="succulents"> Succulents</label>
+                <label><input type="checkbox" name="indoor_plants" value="unsure"> Unsure of plant names</label>
+                <label><input type="checkbox" name="indoor_plants" value="other"> Other:</label>
+                <div class="other-input">
+                    <input type="text" name="indoor_plants_other" placeholder="Please specify...">
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">5. What is your primary reason for owning plants? (Select all that apply)</div>
+                <label><input type="checkbox" name="reason" value="aesthetics"> Aesthetics / décor</label>
+                <label><input type="checkbox" name="reason" value="hobby"> Hobby or enjoyment</label>
+                <label><input type="checkbox" name="reason" value="health"> Health or wellness benefits</label>
+                <label><input type="checkbox" name="reason" value="food"> Food / consumption</label>
+                <label><input type="checkbox" name="reason" value="other"> Other:</label>
+                <div class="other-input">
+                    <input type="text" name="reason_other" placeholder="Please specify...">
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">6. How would you describe yourself as a plant owner?</div>
+                <label><input type="radio" name="owner_type" value="beginner"> Beginner / novice</label>
+                <label><input type="radio" name="owner_type" value="intermediate"> Intermediate</label>
+                <label><input type="radio" name="owner_type" value="expert"> Expert</label>
+                <label><input type="radio" name="owner_type" value="passive"> Passive (plants exist, minimal care)</label>
+                <label><input type="radio" name="owner_type" value="enthusiastic"> Actively involved / enthusiastic</label>
+                <label><input type="radio" name="owner_type" value="other"> Other:</label>
+                <div class="other-input">
+                    <input type="text" name="owner_type_other" placeholder="Please specify...">
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">7. What does your typical plant care routine include?</div>
+                <textarea name="care_routine" placeholder="e.g., watering, repotting, fertilizing, pruning, pest treatment..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">8. Approximately how much time do you spend on plant care?</div>
+                <label><input type="radio" name="care_time" value="<30min"> Less than 30 minutes per week</label>
+                <label><input type="radio" name="care_time" value="30-60min"> 30–60 minutes per week</label>
+                <label><input type="radio" name="care_time" value="1-2hrs"> 1–2 hours per week</label>
+                <label><input type="radio" name="care_time" value=">2hrs"> More than 2 hours per week</label>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">9. What do you find most difficult about caring for your plants?</div>
+                <textarea name="difficulty" placeholder="Your response..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">10. What signs do you usually notice when a plant is unhealthy?</div>
+                <textarea name="unhealthy_signs" placeholder="e.g., yellowing leaves, drooping, pests, leaf drop..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">11. What plant care products do you currently use?</div>
+                <textarea name="products" placeholder="e.g., fertilizers, soil, pest treatments, grow lights..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">12. How much do you typically spend on plant care products?</div>
+                <label><input type="radio" name="spending" value="<10"> Less than $10/month</label>
+                <label><input type="radio" name="spending" value="10-25"> $10–$25/month</label>
+                <label><input type="radio" name="spending" value="25-50"> $25–$50/month</label>
+                <label><input type="radio" name="spending" value="50+"> $50+/month</label>
+                <label>
+                    <input type="radio" name="spending" value="annual"> Prefer to estimate annually: 
+                    <input type="text" name="spending_annual" class="inline-input" placeholder="$_____">
+                </label>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">13. Do you know the specific nutrient needs of your plants?</div>
+                <label><input type="radio" name="nutrient_knowledge" value="yes"> Yes</label>
+                <label><input type="radio" name="nutrient_knowledge" value="somewhat"> Somewhat</label>
+                <label><input type="radio" name="nutrient_knowledge" value="no"> No</label>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">14. What is the hardest plant for you to care for?</div>
+                <textarea name="hardest_plant" placeholder="Your response..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">15. What is the easiest plant for you to care for?</div>
+                <textarea name="easiest_plant" placeholder="Your response..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">16. How many people do you know personally who own plants?</div>
+                <label><input type="radio" name="people_plants_yes" value="none"> None</label>
+                <label><input type="radio" name="people_plants_yes" value="few"> A few</label>
+                <label><input type="radio" name="people_plants_yes" value="many"> Many</label>
+                <label><input type="radio" name="people_plants_yes" value="almost-all"> Almost everybody</label>
+                <label><input type="radio" name="people_plants_yes" value="all"> Everybody</label>
+            </div>
+        </div>
+        
+        <!-- IF NO Section -->
+        <div id="noSection" class="conditional-section hidden">
+            <div class="question">
+                <div class="question-text">2. Why don't you currently own plants?</div>
+                <textarea name="why_no_plants" placeholder="Your response..."></textarea>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">3. Would you be interested in owning plants in the future?</div>
+                <label><input type="radio" name="future_interest" value="yes"> Yes</label>
+                <label><input type="radio" name="future_interest" value="maybe"> Maybe</label>
+                <label><input type="radio" name="future_interest" value="no"> No</label>
+            </div>
+            
+            <div class="question">
+                <div class="question-text">4. How many people do you know personally who own plants?</div>
+                <label><input type="radio" name="people_plants_no" value="none"> None</label>
+                <label><input type="radio" name="people_plants_no" value="few"> A few</label>
+                <label><input type="radio" name="people_plants_no" value="many"> Many</label>
+                <label><input type="radio" name="people_plants_no" value="almost-all"> Almost everybody</label>
+                <label><input type="radio" name="people_plants_no" value="all"> Everybody</label>
+            </div>
+        </div>
+        
+        <button type="submit" id="submitBtn">Submit Survey</button>
+        <div id="statusMessage" class="status-message"></div>
+    </form>
+    
+    <script>
+        // =====================================================
+        // IMPORTANT: Replace this URL with your Google Apps Script URL
+        // =====================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxFNw0daJM4uztOclh6JaN6c4XvgnUVVghN_S5QCfNaSpLLnPJtzIfa653510GqFxwdpg/exec';
+        // =====================================================
+        
+        const ownsYes = document.getElementById('ownsYes');
+        const ownsNo = document.getElementById('ownsNo');
+        const yesSection = document.getElementById('yesSection');
+        const noSection = document.getElementById('noSection');
+        
+        ownsYes.addEventListener('change', function() {
+            if (this.checked) {
+                yesSection.classList.remove('hidden');
+                noSection.classList.add('hidden');
+            }
+        });
+        
+        ownsNo.addEventListener('change', function() {
+            if (this.checked) {
+                noSection.classList.remove('hidden');
+                yesSection.classList.add('hidden');
+            }
+        });
+        
+        document.getElementById('plantSurvey').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>Submitting...';
+            statusMessage.className = 'status-message';
+            statusMessage.textContent = '';
+            
+            // Collect form data
+            const formData = {
+                // Section 1
+                living: getCheckedValues('living'),
+                living_other: getValue('living_other'),
+                outdoor: getRadioValue('outdoor'),
+                children: getRadioValue('children'),
+                pets: getRadioValue('pets'),
+                owns_plants: getRadioValue('owns_plants'),
+                
+                // YES section
+                plant_count: getRadioValue('plant_count'),
+                plant_types: getCheckedValues('plant_types'),
+                plant_types_other: getValue('plant_types_other'),
+                indoor_plants: getCheckedValues('indoor_plants'),
+                indoor_plants_other: getValue('indoor_plants_other'),
+                reason: getCheckedValues('reason'),
+                reason_other: getValue('reason_other'),
+                owner_type: getRadioValue('owner_type'),
+                owner_type_other: getValue('owner_type_other'),
+                care_routine: getValue('care_routine'),
+                care_time: getRadioValue('care_time'),
+                difficulty: getValue('difficulty'),
+                unhealthy_signs: getValue('unhealthy_signs'),
+                products: getValue('products'),
+                spending: getRadioValue('spending'),
+                spending_annual: getValue('spending_annual'),
+                nutrient_knowledge: getRadioValue('nutrient_knowledge'),
+                hardest_plant: getValue('hardest_plant'),
+                easiest_plant: getValue('easiest_plant'),
+                people_plants_yes: getRadioValue('people_plants_yes'),
+                
+                // NO section
+                why_no_plants: getValue('why_no_plants'),
+                future_interest: getRadioValue('future_interest'),
+                people_plants_no: getRadioValue('people_plants_no')
+            };
+            
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Required for Google Apps Script
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                // With no-cors, we can't read the response, but if no error was thrown, it likely worked
+                statusMessage.className = 'status-message success';
+                statusMessage.textContent = '✓ Thank you! Your survey has been submitted successfully.';
+                
+                // Reset form
+                document.getElementById('plantSurvey').reset();
+                yesSection.classList.add('hidden');
+                noSection.classList.add('hidden');
+                
+            } catch (error) {
+                statusMessage.className = 'status-message error';
+                statusMessage.textContent = '✗ There was an error submitting your survey. Please try again.';
+                console.error('Submission error:', error);
+            }
+            
+            // Reset button
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Survey';
+        });
+        
+        // Helper functions
+        function getCheckedValues(name) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        function getRadioValue(name) {
+            const radio = document.querySelector(`input[name="${name}"]:checked`);
+            return radio ? radio.value : '';
+        }
+        
+        function getValue(name) {
+            const input = document.querySelector(`[name="${name}"]`);
+            return input ? input.value : '';
+        }
+    </script>
+</body>
+</html>
