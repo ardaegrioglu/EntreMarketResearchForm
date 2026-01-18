@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plant Ownership Survey</title>
+    <title>Your Plant Experience</title>
     <style>
         * {
             box-sizing: border-box;
@@ -134,6 +134,27 @@
             margin-left: 10px;
         }
         
+        .terms-box {
+            background: #fff9e6;
+            border: 2px solid #e6d9a3;
+        }
+        
+        .terms-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .terms-label input[type="checkbox"] {
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        
+        .terms-label span {
+            font-size: 14px;
+            color: #555;
+        }
+        
         .status-message {
             padding: 15px 20px;
             border-radius: 8px;
@@ -173,14 +194,39 @@
     </style>
 </head>
 <body>
-    <h1>🌿 Plant Ownership Survey</h1>
+    <h1>🌿 Your Plant Experience</h1>
     
     <form id="plantSurvey">
         <!-- Section 1 -->
         <h2>Section 1: Household & Living Environment</h2>
         
         <div class="question">
-            <div class="question-text">1. What is your living situation? (Select all that apply)</div>
+            <div class="question-text">Which age group do you belong to?</div>
+            <label><input type="radio" name="age_group" value="18-24"> 18–24</label>
+            <label><input type="radio" name="age_group" value="25-34"> 25–34</label>
+            <label><input type="radio" name="age_group" value="35-44"> 35–44</label>
+            <label><input type="radio" name="age_group" value="45-54"> 45–54</label>
+            <label><input type="radio" name="age_group" value="55+"> 55+</label>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">What is your gender identity?</div>
+            <label><input type="radio" name="gender" value="female"> Female</label>
+            <label><input type="radio" name="gender" value="male"> Male</label>
+            <label><input type="radio" name="gender" value="non-binary"> Non-binary / Third gender</label>
+            <label><input type="radio" name="gender" value="prefer-not-to-say"> Prefer not to say</label>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">How much free time do you typically have in a week for hobbies or home activities?</div>
+            <label><input type="radio" name="free_time" value="a-lot"> A lot – several hours a day</label>
+            <label><input type="radio" name="free_time" value="some"> Some – 1–2 hours a day</label>
+            <label><input type="radio" name="free_time" value="a-little"> A little – a few hours a week</label>
+            <label><input type="radio" name="free_time" value="almost-none"> Almost none</label>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">What is your living situation? (Select all that apply)</div>
             <label><input type="checkbox" name="living" value="single-family"> Single-family home</label>
             <label><input type="checkbox" name="living" value="apartment"> Apartment</label>
             <label><input type="checkbox" name="living" value="condominium"> Condominium</label>
@@ -195,7 +241,7 @@
         </div>
         
         <div class="question">
-            <div class="question-text">2. How much access do you have to usable outdoor space?</div>
+            <div class="question-text">How much access do you have to usable outdoor space?</div>
             <label><input type="radio" name="outdoor" value="none"> None</label>
             <label><input type="radio" name="outdoor" value="minimal"> Minimal</label>
             <label><input type="radio" name="outdoor" value="some"> Some</label>
@@ -203,13 +249,13 @@
         </div>
         
         <div class="question">
-            <div class="question-text">3. Do you have children in your household?</div>
+            <div class="question-text">Do you have children in your household?</div>
             <label><input type="radio" name="children" value="yes"> Yes</label>
             <label><input type="radio" name="children" value="no"> No</label>
         </div>
         
         <div class="question">
-            <div class="question-text">4. Do you have pets in your household?</div>
+            <div class="question-text">Do you have pets in your household?</div>
             <label><input type="radio" name="pets" value="yes"> Yes</label>
             <label><input type="radio" name="pets" value="no"> No</label>
         </div>
@@ -218,7 +264,7 @@
         <h2>Section 2: Plant Ownership</h2>
         
         <div class="question">
-            <div class="question-text">1. Do you currently own any plants?</div>
+            <div class="question-text">Do you currently own any plants?</div>
             <label><input type="radio" name="owns_plants" value="yes" id="ownsYes"> Yes</label>
             <label><input type="radio" name="owns_plants" value="no" id="ownsNo"> No</label>
         </div>
@@ -226,7 +272,7 @@
         <!-- IF YES Section -->
         <div id="yesSection" class="conditional-section hidden">
             <div class="question">
-                <div class="question-text">2. Approximately how many plants do you own?</div>
+                <div class="question-text">Approximately how many plants do you own?</div>
                 <label><input type="radio" name="plant_count" value="1-5"> 1–5</label>
                 <label><input type="radio" name="plant_count" value="6-10"> 6–10</label>
                 <label><input type="radio" name="plant_count" value="11-20"> 11–20</label>
@@ -234,7 +280,7 @@
             </div>
             
             <div class="question">
-                <div class="question-text">3. What types of plants do you own? (Select all that apply)</div>
+                <div class="question-text">What types of plants do you own? (Select all that apply)</div>
                 <label><input type="checkbox" name="plant_types" value="indoor"> Indoor houseplants</label>
                 <label><input type="checkbox" name="plant_types" value="outdoor-decorative"> Outdoor decorative plants</label>
                 <label><input type="checkbox" name="plant_types" value="outdoor-edible"> Outdoor edible plants / gardening</label>
@@ -245,7 +291,7 @@
             </div>
             
             <div class="question">
-                <div class="question-text">4. Which indoor plants do you currently have? (Select all that apply)</div>
+                <div class="question-text">Which indoor plants do you currently have? (Select all that apply)</div>
                 <label><input type="checkbox" name="indoor_plants" value="pothos"> Pothos</label>
                 <label><input type="checkbox" name="indoor_plants" value="monstera"> Monstera</label>
                 <label><input type="checkbox" name="indoor_plants" value="snake"> Snake plant</label>
@@ -268,7 +314,7 @@
             </div>
             
             <div class="question">
-                <div class="question-text">5. What is your primary reason for owning plants? (Select all that apply)</div>
+                <div class="question-text">What is your primary reason for owning plants? (Select all that apply)</div>
                 <label><input type="checkbox" name="reason" value="aesthetics"> Aesthetics / décor</label>
                 <label><input type="checkbox" name="reason" value="hobby"> Hobby or enjoyment</label>
                 <label><input type="checkbox" name="reason" value="health"> Health or wellness benefits</label>
@@ -280,7 +326,7 @@
             </div>
             
             <div class="question">
-                <div class="question-text">6. How would you describe yourself as a plant owner?</div>
+                <div class="question-text">How would you describe yourself as a plant owner?</div>
                 <label><input type="radio" name="owner_type" value="beginner"> Beginner / novice</label>
                 <label><input type="radio" name="owner_type" value="intermediate"> Intermediate</label>
                 <label><input type="radio" name="owner_type" value="expert"> Expert</label>
@@ -293,12 +339,12 @@
             </div>
             
             <div class="question">
-                <div class="question-text">7. What does your typical plant care routine include?</div>
+                <div class="question-text">What does your typical plant care routine include?</div>
                 <textarea name="care_routine" placeholder="e.g., watering, repotting, fertilizing, pruning, pest treatment..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">8. Approximately how much time do you spend on plant care?</div>
+                <div class="question-text">Approximately how much time do you spend on plant care?</div>
                 <label><input type="radio" name="care_time" value="<30min"> Less than 30 minutes per week</label>
                 <label><input type="radio" name="care_time" value="30-60min"> 30–60 minutes per week</label>
                 <label><input type="radio" name="care_time" value="1-2hrs"> 1–2 hours per week</label>
@@ -306,22 +352,22 @@
             </div>
             
             <div class="question">
-                <div class="question-text">9. What do you find most difficult about caring for your plants?</div>
+                <div class="question-text">What do you find most difficult about caring for your plants?</div>
                 <textarea name="difficulty" placeholder="Your response..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">10. What signs do you usually notice when a plant is unhealthy?</div>
+                <div class="question-text">What signs do you usually notice when a plant is unhealthy?</div>
                 <textarea name="unhealthy_signs" placeholder="e.g., yellowing leaves, drooping, pests, leaf drop..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">11. What plant care products do you currently use?</div>
+                <div class="question-text">What plant care products do you currently use?</div>
                 <textarea name="products" placeholder="e.g., fertilizers, soil, pest treatments, grow lights..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">12. How much do you typically spend on plant care products?</div>
+                <div class="question-text">How much do you typically spend on plant care products?</div>
                 <label><input type="radio" name="spending" value="<10"> Less than $10/month</label>
                 <label><input type="radio" name="spending" value="10-25"> $10–$25/month</label>
                 <label><input type="radio" name="spending" value="25-50"> $25–$50/month</label>
@@ -333,24 +379,24 @@
             </div>
             
             <div class="question">
-                <div class="question-text">13. Do you know the specific nutrient needs of your plants?</div>
+                <div class="question-text">Do you know the specific nutrient needs of your plants?</div>
                 <label><input type="radio" name="nutrient_knowledge" value="yes"> Yes</label>
                 <label><input type="radio" name="nutrient_knowledge" value="somewhat"> Somewhat</label>
                 <label><input type="radio" name="nutrient_knowledge" value="no"> No</label>
             </div>
             
             <div class="question">
-                <div class="question-text">14. What is the hardest plant for you to care for?</div>
+                <div class="question-text">What is the hardest plant for you to care for?</div>
                 <textarea name="hardest_plant" placeholder="Your response..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">15. What is the easiest plant for you to care for?</div>
+                <div class="question-text">What is the easiest plant for you to care for?</div>
                 <textarea name="easiest_plant" placeholder="Your response..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">16. How many people do you know personally who own plants?</div>
+                <div class="question-text">How many people do you know personally who own plants?</div>
                 <label><input type="radio" name="people_plants_yes" value="none"> None</label>
                 <label><input type="radio" name="people_plants_yes" value="few"> A few</label>
                 <label><input type="radio" name="people_plants_yes" value="many"> Many</label>
@@ -362,19 +408,19 @@
         <!-- IF NO Section -->
         <div id="noSection" class="conditional-section hidden">
             <div class="question">
-                <div class="question-text">2. Why don't you currently own plants?</div>
+                <div class="question-text">Why don't you currently own plants?</div>
                 <textarea name="why_no_plants" placeholder="Your response..."></textarea>
             </div>
             
             <div class="question">
-                <div class="question-text">3. Would you be interested in owning plants in the future?</div>
+                <div class="question-text">Would you be interested in owning plants in the future?</div>
                 <label><input type="radio" name="future_interest" value="yes"> Yes</label>
                 <label><input type="radio" name="future_interest" value="maybe"> Maybe</label>
                 <label><input type="radio" name="future_interest" value="no"> No</label>
             </div>
             
             <div class="question">
-                <div class="question-text">4. How many people do you know personally who own plants?</div>
+                <div class="question-text">How many people do you know personally who own plants?</div>
                 <label><input type="radio" name="people_plants_no" value="none"> None</label>
                 <label><input type="radio" name="people_plants_no" value="few"> A few</label>
                 <label><input type="radio" name="people_plants_no" value="many"> Many</label>
@@ -383,16 +429,19 @@
             </div>
         </div>
         
+        <div class="question terms-box">
+            <label class="terms-label">
+                <input type="checkbox" id="agreeTerms" required>
+                <span>I understand that my responses will be <strong>anonymous</strong> and may be used for <strong>market research purposes</strong>. No personally identifiable information will be collected.</span>
+            </label>
+        </div>
+        
         <button type="submit" id="submitBtn">Submit Survey</button>
         <div id="statusMessage" class="status-message"></div>
     </form>
     
     <script>
-        // =====================================================
-        // IMPORTANT: Replace this URL with your Google Apps Script URL
-        // =====================================================
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxFNw0daJM4uztOclh6JaN6c4XvgnUVVghN_S5QCfNaSpLLnPJtzIfa653510GqFxwdpg/exec';
-        // =====================================================
         
         const ownsYes = document.getElementById('ownsYes');
         const ownsNo = document.getElementById('ownsNo');
@@ -427,6 +476,11 @@
             
             // Collect form data
             const formData = {
+                // New demographic questions
+                age_group: getRadioValue('age_group'),
+                gender: getRadioValue('gender'),
+                free_time: getRadioValue('free_time'),
+                
                 // Section 1
                 living: getCheckedValues('living'),
                 living_other: getValue('living_other'),
@@ -466,14 +520,13 @@
             try {
                 const response = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors', // Required for Google Apps Script
+                    mode: 'no-cors',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify(formData)
                 });
                 
-                // With no-cors, we can't read the response, but if no error was thrown, it likely worked
                 statusMessage.className = 'status-message success';
                 statusMessage.textContent = '✓ Thank you! Your survey has been submitted successfully.';
                 
