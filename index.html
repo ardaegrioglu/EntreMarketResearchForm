@@ -206,7 +206,7 @@
 
         <div class="question">
             <div class="question-text">Which age group do you belong to?</div>
-            <label><input type="radio" name="age_group" value="18-24"> 18–24</label>
+            <label><input type="radio" name="age_group" value="18-24" required> 18–24</label>
             <label><input type="radio" name="age_group" value="25-34"> 25–34</label>
             <label><input type="radio" name="age_group" value="35-44"> 35–44</label>
             <label><input type="radio" name="age_group" value="45-54"> 45–54</label>
@@ -215,7 +215,7 @@
 
         <div class="question">
             <div class="question-text">What is your gender identity?</div>
-            <label><input type="radio" name="gender" value="female"> Female</label>
+            <label><input type="radio" name="gender" value="female" required> Female</label>
             <label><input type="radio" name="gender" value="male"> Male</label>
             <label><input type="radio" name="gender" value="non-binary"> Non-binary / Third gender</label>
             <label><input type="radio" name="gender" value="prefer-not-to-say"> Prefer not to say</label>
@@ -224,7 +224,7 @@
         <div class="question">
             <div class="question-text">How much free time do you typically have in a week for hobbies or home
                 activities?</div>
-            <label><input type="radio" name="free_time" value="a-lot"> A lot – several hours a day</label>
+            <label><input type="radio" name="free_time" value="a-lot" required> A lot – several hours a day</label>
             <label><input type="radio" name="free_time" value="some"> Some – 1–2 hours a day</label>
             <label><input type="radio" name="free_time" value="a-little"> A little – a few hours a week</label>
             <label><input type="radio" name="free_time" value="almost-none"> Almost none</label>
@@ -247,7 +247,7 @@
 
         <div class="question">
             <div class="question-text">How much access do you have to usable outdoor space?</div>
-            <label><input type="radio" name="outdoor" value="none"> None</label>
+            <label><input type="radio" name="outdoor" value="none" required> None</label>
             <label><input type="radio" name="outdoor" value="minimal"> Minimal</label>
             <label><input type="radio" name="outdoor" value="some"> Some</label>
             <label><input type="radio" name="outdoor" value="a-lot"> A lot</label>
@@ -255,13 +255,13 @@
 
         <div class="question">
             <div class="question-text">Do you have children in your household?</div>
-            <label><input type="radio" name="children" value="yes"> Yes</label>
+            <label><input type="radio" name="children" value="yes" required> Yes</label>
             <label><input type="radio" name="children" value="no"> No</label>
         </div>
 
         <div class="question">
             <div class="question-text">Do you have pets in your household?</div>
-            <label><input type="radio" name="pets" value="yes"> Yes</label>
+            <label><input type="radio" name="pets" value="yes" required> Yes</label>
             <label><input type="radio" name="pets" value="no"> No</label>
         </div>
 
@@ -270,7 +270,7 @@
 
         <div class="question">
             <div class="question-text">Do you currently own any plants?</div>
-            <label><input type="radio" name="owns_plants" value="yes" id="ownsYes"> Yes</label>
+            <label><input type="radio" name="owns_plants" value="yes" id="ownsYes" required> Yes</label>
             <label><input type="radio" name="owns_plants" value="no" id="ownsNo"> No</label>
         </div>
 
@@ -462,10 +462,32 @@
         const yesSection = document.getElementById('yesSection');
         const noSection = document.getElementById('noSection');
 
+        function toggleRequired(section, isRequired) {
+            const inputs = section.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                // Skip if it's an "other" text input, these are handled separately
+                if (input.type === 'text' && (input.parentElement.classList.contains('other-input') || input.classList.contains('inline-input'))) {
+                    return;
+                }
+                // Skip checkboxes as required doesn't work well for groups
+                if (input.type === 'checkbox') {
+                    return;
+                }
+
+                if (isRequired) {
+                    input.setAttribute('required', '');
+                } else {
+                    input.removeAttribute('required');
+                }
+            });
+        }
+
         ownsYes.addEventListener('change', function () {
             if (this.checked) {
                 yesSection.classList.remove('hidden');
                 noSection.classList.add('hidden');
+                toggleRequired(yesSection, true);
+                toggleRequired(noSection, false);
             }
         });
 
@@ -473,11 +495,80 @@
             if (this.checked) {
                 noSection.classList.remove('hidden');
                 yesSection.classList.add('hidden');
+                toggleRequired(noSection, true);
+                toggleRequired(yesSection, false);
             }
         });
 
         document.getElementById('plantSurvey').addEventListener('submit', async function (e) {
             e.preventDefault();
+
+            // Custom Validation Step
+            let isValid = true;
+            let firstErrorElement = null;
+
+            // Clear previous errors (if specific error messages were added, but we rely mostly on browser validation)
+            // Here we check things browser validation misses
+
+            // Helper to show error
+            function showError(element, message) {
+                isValid = false;
+                // You might want a better UI for errors, but for now we'll alert or focus
+                // Since this is a simple form, we can just alert the first error
+                if (!firstErrorElement) {
+                    firstErrorElement = element;
+                    alert(message);
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            // 1. Validate Checkbox Groups
+            // Only validate if parent section is visible
+            if (!yesSection.classList.contains('hidden')) {
+                const checkboxGroups = ['plant_types', 'indoor_plants', 'reason'];
+                for (const name of checkboxGroups) {
+                    const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+                    if (checked.length === 0) {
+                        const firstCheckbox = document.querySelector(`input[name="${name}"]`);
+                        showError(firstCheckbox, `Please select at least one option for "${name.replace('_', ' ')}".`);
+                    }
+                }
+            }
+
+            // Validate 'living' checkbox group (always visible)
+            const livingChecked = document.querySelectorAll('input[name="living"]:checked');
+            if (livingChecked.length === 0) {
+                const firstLiving = document.querySelector('input[name="living"]');
+                showError(firstLiving, 'Please select at least one living situation.');
+            }
+
+            // 2. Validate "Other" inputs
+            // Map of radio/checkbox name -> other input name
+            const otherMappings = [
+                { triggerName: 'living', otherValue: 'other', inputName: 'living_other' },
+                { triggerName: 'plant_types', otherValue: 'other', inputName: 'plant_types_other' },
+                { triggerName: 'indoor_plants', otherValue: 'other', inputName: 'indoor_plants_other' },
+                { triggerName: 'reason', otherValue: 'other', inputName: 'reason_other' },
+                { triggerName: 'owner_type', otherValue: 'other', inputName: 'owner_type_other' },
+                { triggerName: 'spending', otherValue: 'annual', inputName: 'spending_annual' }
+            ];
+
+            for (const map of otherMappings) {
+                const triggerInput = document.querySelector(`input[name="${map.triggerName}"][value="${map.otherValue}"]`);
+                const otherInput = document.querySelector(`input[name="${map.inputName}"]`);
+
+                // Only check if other input exists and parent section is visible (or it's global)
+                if (triggerInput && otherInput) {
+                    const section = triggerInput.closest('.conditional-section');
+                    const isVisible = !section || !section.classList.contains('hidden');
+
+                    if (isVisible && triggerInput.checked && !otherInput.value.trim()) {
+                        showError(otherInput, 'Please specify your "Other" response.');
+                    }
+                }
+            }
+
+            if (!isValid) return;
 
             const submitBtn = document.getElementById('submitBtn');
             const statusMessage = document.getElementById('statusMessage');
@@ -548,6 +639,9 @@
                 document.getElementById('plantSurvey').reset();
                 yesSection.classList.add('hidden');
                 noSection.classList.add('hidden');
+                // Reset required attributes
+                toggleRequired(yesSection, false);
+                toggleRequired(noSection, false);
 
             } catch (error) {
                 statusMessage.className = 'status-message error';
