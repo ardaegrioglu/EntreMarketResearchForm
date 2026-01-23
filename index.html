@@ -462,16 +462,65 @@
         const yesSection = document.getElementById('yesSection');
         const noSection = document.getElementById('noSection');
 
+        // Helper to manage 'at least one required' for checkbox groups
+        function setupCheckboxGroupValidation(container, isRequired) {
+            // Find all checkbox groups in this container
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+            const groups = new Set();
+            checkboxes.forEach(cb => groups.add(cb.name));
+
+            groups.forEach(name => {
+                // Exclude the terms checkbox from this group validation logic
+                if (name === 'agreeTerms') return;
+
+                const groupCheckboxes = container.querySelectorAll(`input[name="${name}"]`);
+
+                const validateGroup = () => {
+                    // If the container is hidden or logic disabled, clear validity
+                    const isHidden = container.classList.contains('hidden') && container.id !== '' && container.id !== 'plantSurvey';
+                    // Note: 'plantSurvey' is form ID, checking valid container visibility
+
+                    if (!isRequired || isHidden) {
+                        groupCheckboxes.forEach(cb => {
+                            cb.setCustomValidity('');
+                            cb.removeAttribute('required'); // Clean up any stray attributes
+                        });
+                        return;
+                    }
+
+                    const isAnyChecked = Array.from(groupCheckboxes).some(cb => cb.checked);
+
+                    if (isAnyChecked) {
+                        groupCheckboxes.forEach(cb => cb.setCustomValidity(''));
+                    } else {
+                        // Set error on the first one to trigger browser validation UI
+                        groupCheckboxes[0].setCustomValidity('Please select at least one option.');
+                    }
+                };
+
+                // Remove existing listeners to avoid duplicates (naive approach: just add new ones, 
+                // but for toggling specifically we might want to just run validation now and attach if not present)
+                // Simpler: Just always add change listener. It's a bit redundant but safe.
+                groupCheckboxes.forEach(cb => {
+                    cb.removeEventListener('change', validateGroup); // Attempt cleanup
+                    if (isRequired) {
+                        cb.addEventListener('change', validateGroup);
+                    }
+                });
+
+                // Run immediately
+                validateGroup();
+            });
+        }
+
         // Helper to toggle required on section inputs
         function toggleRequired(section, isRequired) {
+            // 1. Handle Standard Inputs (Text, Radio, Textarea)
             const inputs = section.querySelectorAll('input, textarea');
             inputs.forEach(input => {
-                // Skip if it's an "other" text input, these are handled separately
+                // Skip if it's an "other" text input or checkbox
+                if (input.type === 'checkbox') return; // Handled by group logic below
                 if (input.type === 'text' && (input.parentElement.classList.contains('other-input') || input.classList.contains('inline-input'))) {
-                    return;
-                }
-                // Skip checkboxes as required attribute on one makes only that one required
-                if (input.type === 'checkbox') {
                     return;
                 }
 
@@ -481,7 +530,29 @@
                     input.removeAttribute('required');
                 }
             });
+
+            // 2. Handle Checkbox Groups
+            setupCheckboxGroupValidation(section, isRequired);
         }
+
+        // Initialize "Living" group validation (always visible, always required)
+        // We treat the form itself or the specific container as the "section"
+        const livingContainer = document.querySelector('input[name="living"]').closest('.question');
+        setupCheckboxGroupValidation(livingContainer, true);
+
+        // Also ensure the "Terms" checkbox is standard required
+        // (It was skipped by our generic checkbox logic if we aren't careful, 
+        // strictly speaking "Terms" is a group of 1, so our logic works: "at least one" of 1)
+        // But it has explicit 'required' attribute in HTML.
+        // Our group logic might override logic if we aren't careful.
+        // The "Terms" checkbox has ID 'agreeTerms' and no name shared with others.
+        // Let's explicitly handle the terms box being standard HTML required.
+        const termsCheckbox = document.getElementById('agreeTerms');
+        termsCheckbox.addEventListener('change', function () {
+            // Standard HTML5 validation handles single required checkbox fine
+            // We just don't want our custom script to mess with it.
+        });
+
 
         // Handle Yes/No Section toggling
         ownsYes.addEventListener('change', function () {
@@ -503,7 +574,6 @@
         });
 
         // "Other" Input Handling
-        // Automatically toggle 'required' on the text input when the checkbox/radio is checked
         const otherMappings = [
             { triggerName: 'living', otherValue: 'other', inputName: 'living_other' },
             { triggerName: 'plant_types', otherValue: 'other', inputName: 'plant_types_other' },
@@ -518,30 +588,21 @@
             const otherInput = document.querySelector(`input[name="${map.inputName}"]`);
 
             if (triggerInput && otherInput) {
-                // Function to update state
                 const updateState = () => {
                     if (triggerInput.checked) {
                         otherInput.setAttribute('required', '');
-                        try { otherInput.focus(); } catch (e) { }
                     } else {
                         otherInput.removeAttribute('required');
-                        // Clear validation error if it was set
                         otherInput.setCustomValidity('');
                     }
                 };
 
-                // Listen for changes on the specific trigger
                 triggerInput.addEventListener('change', updateState);
-
-                // For Radios: we need to listen to the whole group to know if it was unchecked
                 if (triggerInput.type === 'radio') {
                     const radios = document.querySelectorAll(`input[name="${map.triggerName}"]`);
                     radios.forEach(r => r.addEventListener('change', updateState));
                 }
 
-                // For Checkboxes: 'change' on the element is enough
-
-                // Also listen to input on the text field to clear custom validity
                 otherInput.addEventListener('input', function () {
                     this.setCustomValidity('');
                 });
@@ -549,78 +610,39 @@
         });
 
         document.getElementById('plantSurvey').addEventListener('submit', async function (e) {
-            // Reset custom validity messages first
-            const allInputs = this.querySelectorAll('input, textarea');
-            allInputs.forEach(input => input.setCustomValidity(''));
+            // Force re-validation of all groups just in case
+            setupCheckboxGroupValidation(livingContainer, true);
+            if (!yesSection.classList.contains('hidden')) setupCheckboxGroupValidation(yesSection, true);
 
-            let isValid = true;
-            let firstInvalidElement = null;
-
-            // 1. Validate Checkbox Groups
-            // We need to verify that at least one is checked for visible groups
-
-            const checkboxGroups = [
-                { name: 'living', section: null }, // unconditional
-                { name: 'plant_types', section: yesSection },
-                { name: 'indoor_plants', section: yesSection },
-                { name: 'reason', section: yesSection }
-            ];
-
-            for (const group of checkboxGroups) {
-                // Check visibility
-                if (group.section && group.section.classList.contains('hidden')) {
-                    continue;
-                }
-
-                const checked = document.querySelectorAll(`input[name="${group.name}"]:checked`);
-                const allGroupInputs = document.querySelectorAll(`input[name="${group.name}"]`);
-
-                if (checked.length === 0 && allGroupInputs.length > 0) {
-                    isValid = false;
-                    const firstInput = allGroupInputs[0];
-                    firstInput.setCustomValidity('Please select at least one option.');
-                    if (!firstInvalidElement) firstInvalidElement = firstInput;
-                }
-            }
-
-            // If we found issues, prevent submission and report validity
-            if (!isValid) {
+            // Check validity
+            if (!this.checkValidity()) {
                 e.preventDefault();
-                if (firstInvalidElement) {
-                    firstInvalidElement.reportValidity();
-                }
+                // Find first invalid and report
+                // (Browser does this automatically on submit usually, but if we want to be sure)
+                // this.reportValidity(); 
                 return;
             }
 
-            // Normal HTML5 validation handles the rest (including our dynamic 'required' attributes)
-            // But we manually prevent default to handle AJAX submission
             e.preventDefault();
 
             const submitBtn = document.getElementById('submitBtn');
             const statusMessage = document.getElementById('statusMessage');
 
-            // Show loading state
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<span class="loading"></span>Submitting...';
             statusMessage.className = 'status-message';
             statusMessage.textContent = '';
 
-            // Collect form data
             const formData = {
-                // New demographic questions
                 age_group: getRadioValue('age_group'),
                 gender: getRadioValue('gender'),
                 free_time: getRadioValue('free_time'),
-
-                // Section 1
                 living: getCheckedValues('living'),
                 living_other: getValue('living_other'),
                 outdoor: getRadioValue('outdoor'),
                 children: getRadioValue('children'),
                 pets: getRadioValue('pets'),
                 owns_plants: getRadioValue('owns_plants'),
-
-                // YES section
                 plant_count: getRadioValue('plant_count'),
                 plant_types: getCheckedValues('plant_types'),
                 plant_types_other: getValue('plant_types_other'),
@@ -641,8 +663,6 @@
                 hardest_plant: getValue('hardest_plant'),
                 easiest_plant: getValue('easiest_plant'),
                 people_plants_yes: getRadioValue('people_plants_yes'),
-
-                // NO section
                 why_no_plants: getValue('why_no_plants'),
                 future_interest: getRadioValue('future_interest'),
                 people_plants_no: getRadioValue('people_plants_no')
@@ -652,25 +672,22 @@
                 const response = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(formData)
                 });
 
                 statusMessage.className = 'status-message success';
                 statusMessage.textContent = '✓ Thank you! Your survey has been submitted successfully.';
 
-                // Reset form
                 document.getElementById('plantSurvey').reset();
                 yesSection.classList.add('hidden');
                 noSection.classList.add('hidden');
                 toggleRequired(yesSection, false);
                 toggleRequired(noSection, false);
-                // Also need to reset 'required' on dynamic Other inputs?
-                // The loop below handles it if we trigger 'change' or manually reset
-                const allOthers = document.querySelectorAll('.other-input input, .inline-input');
-                allOthers.forEach(i => i.removeAttribute('required'));
+
+                // Clear validation artifacts
+                const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+                allCheckboxes.forEach(cb => cb.setCustomValidity(''));
 
             } catch (error) {
                 statusMessage.className = 'status-message error';
@@ -678,7 +695,6 @@
                 console.error('Submission error:', error);
             }
 
-            // Reset button
             submitBtn.disabled = false;
             submitBtn.textContent = 'Submit Survey';
         });
